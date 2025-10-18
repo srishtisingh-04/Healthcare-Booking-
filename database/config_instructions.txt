@@ -1,0 +1,27 @@
+-- Database Configuration Instructions
+-- Update these settings in backend/app.py
+
+-- Default MySQL connection string format:
+-- mysql://username:password@localhost:port/database_name
+
+-- Common configurations:
+
+-- 1. Local MySQL with default settings:
+-- mysql://root:password@localhost:3306/healthcare_db
+
+-- 2. If you have no password set for root:
+-- mysql://root:@localhost:3306/healthcare_db
+
+-- 3. If using a different port (e.g., 3307):
+-- mysql://root:password@localhost:3307/healthcare_db
+
+-- 4. If using a different username:
+-- mysql://your_username:your_password@localhost:3306/healthcare_db
+
+-- Steps to configure:
+-- 1. Open MySQL Workbench
+-- 2. Run the complete_setup.sql script
+-- 3. Note your MySQL username, password, and port
+-- 4. Update the SQLALCHEMY_DATABASE_URI in backend/app.py
+-- 5. Install Python dependencies: pip install -r requirements.txt
+-- 6. Run the Flask app: python backend/app.py

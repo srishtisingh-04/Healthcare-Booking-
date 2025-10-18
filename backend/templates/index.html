@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Healthcare Appointment System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Healthcare Appointment Management</h1>
+                <p class="lead mb-4">Streamline your healthcare experience with our easy-to-use appointment booking system. Book, manage, and track your appointments seamlessly.</p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('book_appointment') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                    </a>
+                    <a href="#features" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-info-circle me-2"></i>Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-user-md" style="font-size: 8rem; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold mb-3">Why Choose Our System?</h2>
+                <p class="lead text-muted">Experience healthcare management like never before</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check text-primary mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Easy Booking</h5>
+                        <p class="card-text">Book appointments in just a few clicks with our intuitive interface.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <div class="card-body">
+                        <i class="fas fa-clock text-success mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Real-time Queue</h5>
+                        <p class="card-text">Track your position in the queue and get real-time updates.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card feature-card h-100 text-center p-4">
+                    <div class="card-body">
+                        <i class="fas fa-mobile-alt text-info mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Mobile Friendly</h5>
+                        <p class="card-text">Access your appointments from any device, anywhere.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Actions Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold mb-3">Quick Actions</h2>
+                <p class="lead text-muted">Get started with these common tasks</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body text-center p-5">
+                        <i class="fas fa-plus-circle text-primary mb-3" style="font-size: 4rem;"></i>
+                        <h4 class="card-title">Book New Appointment</h4>
+                        <p class="card-text">Schedule your next healthcare visit quickly and easily.</p>
+                        <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body text-center p-5">
+                        <i class="fas fa-list text-success mb-3" style="font-size: 4rem;"></i>
+                        <h4 class="card-title">View Appointments</h4>
+                        <p class="card-text">Check your upcoming appointments and manage your schedule.</p>
+                        <button class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#viewModal">
+                            <i class="fas fa-eye me-2"></i>View Appointments
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- View Appointments Modal -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">View Your Appointments</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('view_appointments', email='') }}" method="get" id="viewForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Enter your email address:</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitViewForm()">View Appointments</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function submitViewForm() {
+    const email = document.getElementById('email').value;
+    if (email) {
+        window.location.href = "{{ url_for('view_appointments', email='') }}" + email;
+    }
+}
+</script>
+{% endblock %}

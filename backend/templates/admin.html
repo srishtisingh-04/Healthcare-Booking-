@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Healthcare Appointment System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                </h2>
+                <div class="text-muted">
+                    <i class="fas fa-calendar me-1"></i>{{ today.strftime('%B %d, %Y') }}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-calendar-check"></i>
+                    </h5>
+                    <h3 class="text-primary">{{ appointments|length }}</h3>
+                    <p class="card-text">Total Appointments</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-warning">
+                        <i class="fas fa-clock"></i>
+                    </h5>
+                    <h3 class="text-warning">{{ appointments|selectattr('status', 'equalto', 'scheduled')|list|length }}</h3>
+                    <p class="card-text">Scheduled</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-success">
+                        <i class="fas fa-check"></i>
+                    </h5>
+                    <h3 class="text-success">{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</h3>
+                    <p class="card-text">Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">
+                        <i class="fas fa-times"></i>
+                    </h5>
+                    <h3 class="text-danger">{{ appointments|selectattr('status', 'equalto', 'cancelled')|list|length }}</h3>
+                    <p class="card-text">Cancelled</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Real-time Queue -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list-ol me-2"></i>Today's Queue
+                    </h5>
+                    <button class="btn btn-light btn-sm" onclick="refreshQueue()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    {% if appointments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Position</th>
+                                        <th>Patient Name</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="queueTable">
+                                    {% for appointment in appointments %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary fs-6">#{{ appointment.queue_position }}</span>
+                                        </td>
+                                        <td>{{ appointment.patient.name }}</td>
+                                        <td>{{ appointment.appointment_time.strftime('%I:%M %p') }}</td>
+                                        <td>
+                                            <span class="badge queue-badge status-{{ appointment.status }}">
+                                                {% if appointment.status == 'scheduled' %}
+                                                    <i class="fas fa-clock me-1"></i>Scheduled
+                                                {% elif appointment.status == 'completed' %}
+                                                    <i class="fas fa-check me-1"></i>Completed
+                                                {% else %}
+                                                    <i class="fas fa-times me-1"></i>Cancelled
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if appointment.status == 'scheduled' %}
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-success" onclick="updateStatus({{ appointment.id }}, 'completed')">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-danger" onclick="updateStatus({{ appointment.id }}, 'cancelled')">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times text-muted" style="font-size: 4rem;"></i>
+                            <h4 class="text-muted mt-3">No Appointments Today</h4>
+                            <p class="text-muted">All appointments are completed or there are no scheduled appointments.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions Sidebar -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Book New Appointment
+                        </a>
+                        <button class="btn btn-info" onclick="refreshQueue()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Queue
+                        </button>
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-home me-2"></i>Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Queue Statistics -->
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Queue Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="text-primary">{{ appointments|selectattr('status', 'equalto', 'scheduled')|list|length }}</h4>
+                            <small class="text-muted">Waiting</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</h4>
+                            <small class="text-muted">Completed</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- System Status -->
+            <div class="card mt-3">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>System Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span>Database:</span>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>Queue Updates:</span>
+                        <span class="badge bg-success">Active</span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>Last Update:</span>
+                        <small class="text-muted" id="lastUpdate">{{ moment().format('HH:mm:ss') }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateStatus(appointmentId, newStatus) {
+    if (confirm('Are you sure you want to update this appointment status?')) {
+        fetch(`/admin/update_status/${appointmentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `status=${newStatus}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error updating status');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating status');
+        });
+    }
+}
+
+function refreshQueue() {
+    fetch('/api/queue')
+        .then(response => response.json())
+        .then(data => {
+            updateQueueTable(data);
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+}
+
+function updateQueueTable(queueData) {
+    const tbody = document.getElementById('queueTable');
+    tbody.innerHTML = '';
+    
+    queueData.forEach(appointment => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><span class="badge bg-primary fs-6">#${appointment.position}</span></td>
+            <td>${appointment.patient_name}</td>
+            <td>${appointment.time}</td>
+            <td>
+                <span class="badge queue-badge status-${appointment.status}">
+                    <i class="fas fa-clock me-1"></i>${appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                </span>
+            </td>
+            <td>
+                ${appointment.status === 'scheduled' ? `
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-success" onclick="updateStatus(${appointment.id}, 'completed')">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="updateStatus(${appointment.id}, 'cancelled')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                ` : '<span class="text-muted">-</span>'}
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Auto-refresh every 30 seconds
+setInterval(refreshQueue, 30000);
+</script>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}View Appointments - Healthcare Appointment System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Your Appointments
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Patient Information</h5>
+                            <p><strong>Name:</strong> {{ patient.name }}</p>
+                            <p><strong>Email:</strong> {{ patient.email }}</p>
+                            <p><strong>Phone:</strong> {{ patient.phone }}</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Book New Appointment
+                            </a>
+                        </div>
+                    </div>
+                    
+                    {% if appointments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                        <th>Queue Position</th>
+                                        <th>Booked On</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in appointments %}
+                                    <tr>
+                                        <td>{{ appointment.appointment_date.strftime('%B %d, %Y') }}</td>
+                                        <td>{{ appointment.appointment_time.strftime('%I:%M %p') }}</td>
+                                        <td>
+                                            <span class="badge queue-badge status-{{ appointment.status }}">
+                                                {% if appointment.status == 'scheduled' %}
+                                                    <i class="fas fa-clock me-1"></i>Scheduled
+                                                {% elif appointment.status == 'completed' %}
+                                                    <i class="fas fa-check me-1"></i>Completed
+                                                {% else %}
+                                                    <i class="fas fa-times me-1"></i>Cancelled
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if appointment.status == 'scheduled' %}
+                                                <span class="badge bg-primary">#{{ appointment.queue_position }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ appointment.created_at.strftime('%m/%d/%Y') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Summary Cards -->
+                        <div class="row mt-4">
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-warning">
+                                            <i class="fas fa-clock"></i>
+                                        </h5>
+                                        <h3 class="text-warning">{{ appointments|selectattr('status', 'equalto', 'scheduled')|list|length }}</h3>
+                                        <p class="card-text">Scheduled</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-success">
+                                            <i class="fas fa-check"></i>
+                                        </h5>
+                                        <h3 class="text-success">{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</h3>
+                                        <p class="card-text">Completed</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-danger">
+                                            <i class="fas fa-times"></i>
+                                        </h5>
+                                        <h3 class="text-danger">{{ appointments|selectattr('status', 'equalto', 'cancelled')|list|length }}</h3>
+                                        <p class="card-text">Cancelled</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times text-muted" style="font-size: 4rem;"></i>
+                            <h4 class="text-muted mt-3">No Appointments Found</h4>
+                            <p class="text-muted">You don't have any appointments yet.</p>
+                            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Book Your First Appointment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-calendar-plus text-primary mb-3" style="font-size: 3rem;"></i>
+                            <h5 class="card-title">Book Another Appointment</h5>
+                            <p class="card-text">Schedule your next visit</p>
+                            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">Book Now</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-home text-success mb-3" style="font-size: 3rem;"></i>
+                            <h5 class="card-title">Back to Home</h5>
+                            <p class="card-text">Return to the main page</p>
+                            <a href="{{ url_for('index') }}" class="btn btn-success">Go Home</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
